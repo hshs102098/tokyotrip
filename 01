@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>東京四日沁夏之旅 | 客製化行程表</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                    },
+                    colors: {
+                        'jp-sand': '#e5ddd0',
+                        'jp-wood': '#8b7a66',
+                        'jp-matcha': '#879471',
+                        'jp-ink': '#2c302e',
+                        'jp-paper': '#f6f4f0'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 隱藏捲軸但保留捲動功能，提升整體美觀 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f6f4f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4cfc7;
+            border-radius: 10px;
+        }
+        body {
+            background-color: #f6f4f0; /* jp-paper */
+            color: #2c302e; /* jp-ink */
+        }
+        .section-hidden {
+            display: none;
+        }
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #8b7a66;
+            border-radius: 50%;
+            position: absolute;
+            left: -6px;
+            top: 6px;
+        }
+        /* 自訂核取方塊的顏色 */
+        input[type="checkbox"] {
+            accent-color: #879471;
+        }
+        /* 打勾時文字加上刪除線與變淡的特效 */
+        input[type="checkbox"]:checked + span {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-jp-ink">
+
+    <nav class="fixed w-full bg-white/90 backdrop-blur-md shadow-sm z-50 transition-all duration-300">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col items-center justify-center">
+                <div class="mb-3 font-serif text-2xl sm:text-3xl font-bold tracking-widest text-jp-wood text-center">
+                    TOKYO TRIP
+                </div>
+                <div class="flex flex-wrap justify-center gap-x-3 gap-y-2 w-full pb-1 px-1">
+                    <button onclick="switchTab('overview')" class="nav-btn text-sm font-medium hover:text-jp-matcha transition-colors pb-1 border-b-2 border-transparent" data-target="overview">行程總覽</button>
+                    <button onclick="switchTab('checklist')" class="nav-btn text-sm font-medium hover:text-jp-matcha transition-colors pb-1 border-b-2 border-transparent" data-target="checklist">行前準備</button>
+                    <button onclick="switchTab('itinerary')" class="nav-btn text-sm font-medium hover:text-jp-matcha transition-colors pb-1 border-b-2 border-transparent" data-target="itinerary">每日行程</button>
+                    <button onclick="switchTab('food')" class="nav-btn text-sm font-medium hover:text-jp-matcha transition-colors pb-1 border-b-2 border-transparent" data-target="food">美食地圖</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-36 sm:pt-32 pb-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <section id="overview-section" class="fade-in block">
+            <div class="text-center mb-12">
+                <h1 class="font-serif text-4xl font-bold mb-4 text-jp-wood tracking-widest">東京四日沁夏之旅</h1>
+                <p class="text-gray-500">2026 專屬客製化行程表</p>
+            </div>
+
+            <div class="flex justify-center mb-12">
+                <img src="https://docs.google.com/drawings/d/e/2PACX-1vQ5DACzvH8oxk6opRhBCszIWSv0V98rKmNYA_HNIicSradOFGttohChUTTaqHKQ3CO4HNwYAxqCv3oF/pub?w=1440&h=1080" alt="東京自由行景點指南" class="max-w-full h-auto rounded-lg shadow-md border border-gray-200">
+            </div>
+        </section>
+
+        <section id="checklist-section" class="section-hidden">
+            <div class="text-center mb-8">
+                <h2 class="font-serif text-3xl font-bold mb-4 text-jp-wood">行前準備 CheckList</h2>
+                <p class="text-gray-500 text-sm">點擊項目打勾，確認行李都帶齊了！</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto" id="checklist-container">
+                </div>
+        </section>
+
+        <section id="itinerary-section" class="section-hidden">
+            <div class="flex justify-start sm:justify-center gap-2 mb-8 overflow-x-auto pb-2 px-1">
+                <button onclick="renderTimeline(1)" class="day-btn px-4 py-2 bg-jp-wood text-white rounded-md text-sm transition-colors whitespace-nowrap">DAY 1 (抵達/銀座/淺草)</button>
+                <button onclick="renderTimeline(2)" class="day-btn px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-md text-sm hover:bg-gray-50 transition-colors whitespace-nowrap">DAY 2 (鐵塔/麻布台/中目黑)</button>
+                <button onclick="renderTimeline(3)" class="day-btn px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-md text-sm hover:bg-gray-50 transition-colors whitespace-nowrap">DAY 3 (江之島/鎌倉)</button>
+                <button onclick="renderTimeline(4)" class="day-btn px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-md text-sm hover:bg-gray-50 transition-colors whitespace-nowrap">DAY 4 (新宿/成田/返程)</button>
+            </div>
+
+            <div class="bg-white p-6 sm:p-10 rounded-lg shadow-sm border border-gray-100">
+                <div id="timeline-container" class="relative border-l-2 border-gray-200 ml-3 sm:ml-6 space-y-8">
+                </div>
+            </div>
+        </section>
+
+        <section id="food-section" class="section-hidden">
+            <div class="text-center mb-8">
+                <h2 class="font-serif text-3xl font-bold mb-6 text-jp-wood">嚴選美食推薦</h2>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="filterFood('all')" class="food-filter px-4 py-1.5 bg-jp-matcha text-white rounded-full text-sm">全部顯示</button>
+                    <button onclick="filterFood('main')" class="food-filter px-4 py-1.5 bg-white border border-gray-300 text-gray-600 rounded-full text-sm hover:bg-gray-50">正餐 / 燒肉</button>
+                    <button onclick="filterFood('snack')" class="food-filter px-4 py-1.5 bg-white border border-gray-300 text-gray-600 rounded-full text-sm hover:bg-gray-50">小吃 / 輕食</button>
+                    <button onclick="filterFood('dessert')" class="food-filter px-4 py-1.5 bg-white border border-gray-300 text-gray-600 rounded-full text-sm hover:bg-gray-50">甜點 / 伴手禮</button>
+                </div>
+            </div>
+
+            <div id="food-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- 核心資料區 ---
+
+        const tripData = {
+            1: [
+                { time: '21:00', type: 'transport', title: '搭車 (UGO)', duration: '出發前往機場', icon: '🚗' },
+                { time: '00:10-04:25', type: 'transport', title: '搭機飛往日本 (羽田機場)', duration: '飛行時間約 4h 15m', icon: '✈️' },
+                { time: '05:35', type: 'transport', title: '搭乘京急線', duration: '約 30m', icon: '🚆', route: '羽田機場 → 東銀座' },
+                { time: '06:05', type: 'spot', title: '東銀座', memo: '放行李', icon: '📍', map: '東銀座站' },
+                { time: '06:30', type: 'transport', title: '交通', duration: '約 15m', icon: '🚆', route: '東銀座 → 淺草' },
+                { time: '上午', type: 'spot', title: '淺草周邊散策', memo: '早午餐：Kagetsudo Kaminarimon (花月堂), Kamejuu (龜十)<br>小吃甜點：淺草絲滑布丁, 淺草炸肉餅, CANELÉ et CRÈME GLACÉE', icon: '⛩️', map: '淺草寺雷門' },
+                { time: '中午', type: 'transport', title: '步行', duration: '依步伐而定', icon: '🚶', route: '淺草 → 押上(晴空塔)' },
+                { time: '午餐', type: 'food', title: 'Gyutan no Lemon Asakusa Branch', memo: '午餐', icon: '🍽️', map: 'Gyutan no Lemon Asakusa Branch' },
+                { time: '下午', type: 'spot', title: '藏前散策', memo: '體驗下町風情', icon: '📍', map: '藏前' },
+                { time: '下午', type: 'transport', title: '交通', duration: '約 30m', icon: '🚆', route: '藏前 → 豐洲' },
+                { time: '下午', type: 'spot', title: 'Super Viva Home Toyosu', memo: '逛街購物', icon: '🛍️', map: 'Super Viva Home Toyosu' },
+                { time: '下午', type: 'transport', title: '交通', duration: '約 25m', icon: '🚆', route: '豐洲 → 東銀座' },
+                { time: '15:00 後', type: 'spot', title: '東銀座 / 銀座', memo: '取行李、看精神回飯店或是銀座逛街。稍後至飯店休息', icon: '🏨', map: '銀座' },
+                { time: '晚餐', type: 'food', title: 'Tonkatsu Suzuki 或 五代目花山烏冬 日本橋', memo: '晚餐選擇', icon: '🍽️', map: 'Tonkatsu Suzuki Tokyo' },
+                { time: '晚間', type: 'spot', title: '東京車站、銀座', memo: '甜點：PATISSERIE TEN&', icon: '📍', map: '東京車站' }
+            ],
+            2: [
+                { time: '上午', type: 'transport', title: '步行', duration: '約 20m', icon: '🚶', route: '飯店 → 東京鐵塔' },
+                { time: '上午', type: 'spot', title: '東京鐵塔周邊', memo: '芝公園、芝給水所公園', icon: '🗼', map: '東京鐵塔' },
+                { time: '10:00-', type: 'spot', title: 'Azabudai Hills (麻布台之丘)', memo: '點心：だし尾粂 麻布台ヒルズ店<br>景點：麻布台之丘展望台', icon: '🏙️', map: 'Azabudai Hills' },
+                { time: '12:00 前', type: 'spot', title: '退房取行李', icon: '🎒', map: '' },
+                { time: '中午', type: 'spot', title: '去飯店寄行李', memo: '放行李', icon: '🏨', map: 'Hotel Metropolitan Oimachi' },
+                { time: '午餐', type: 'food', title: '中餐 - Afuri Nakameguro (阿夫利 中目黑)', duration: '約 30m', icon: '🍜', map: 'Afuri Nakameguro' },
+                { time: '下午', type: 'spot', title: '中目黑、代官山', memo: '買：NUMBER SUGAR Daikanyama、LE LABO Daikanyama Store<br>吃：DOLCE TACUBO', icon: '🛍️', map: '代官山' },
+                { time: '傍晚', type: 'spot', title: '明治神宮(原宿) or 澀谷', memo: '景點：SHIBUYA SKY<br>吃：Kenyan Shibuya', icon: '🏙️', map: 'SHIBUYA SKY' },
+                { time: '20:00', type: 'food', title: '晚餐 - 厚切り牛タン食べ放題 焼肉一心たん助 上野本店', memo: '(已定)', icon: '🥩', map: '焼肉一心たん助 上野本店' },
+                { time: '晚間', type: 'spot', title: '前往住宿', memo: 'Hotel Metropolitan Oimachi Tracks Tokyo', icon: '🏨', map: 'Hotel Metropolitan Oimachi Tracks Tokyo' }
+            ],
+            3: [
+                { time: '上午', type: 'transport', title: '大船站', memo: '東海道本線', duration: '約 40m', icon: '🚆', map: '大船站' },
+                { time: '上午', type: 'transport', title: '江之島站', memo: '單軌列車', duration: '約 15m', icon: '🚝', map: '江之島站' },
+                { time: '上午', type: 'spot', title: '江島神社', icon: '⛩️', map: '江島神社' },
+                { time: '上午', type: 'spot', title: '七里濱', icon: '🌊', map: '七里濱' },
+                { time: '午餐', type: 'food', title: '中餐 - Espresso D Works', icon: '🍽️', map: 'Espresso D Works 七里ヶ浜' },
+                { time: '下午', type: 'spot', title: '長谷站', memo: '大佛及長谷寺', icon: '🏯', map: '長谷寺' },
+                { time: '下午', type: 'spot', title: '鎌倉站', icon: '🚉', map: '鎌倉站' },
+                { time: '傍晚', type: 'spot', title: '鶴岡八幡宮', icon: '⛩️', map: '鶴岡八幡宮' },
+                { time: '晚餐', type: 'food', title: '晚餐 - 待定', icon: '🍽️', map: '鎌倉' },
+                { time: '晚間', type: 'spot', title: '前往住宿', memo: 'Hotel Metropolitan Oimachi Tracks Tokyo', icon: '🏨', map: 'Hotel Metropolitan Oimachi Tracks Tokyo' }
+            ],
+            4: [
+                { time: '上午', type: 'spot', title: '新宿', memo: '點：北村相機店、KIDDYLAND 新宿店、THE CONRAN SHOP Shinjuku<br>吃：Mr. Waffle Lumine Shinjuku Store', icon: '🛍️', map: '新宿站' },
+                { time: '上午', type: 'spot', title: '妙義神社', icon: '⛩️', map: '妙義神社' },
+                { time: '中午', type: 'spot', title: '找哥哥', icon: '🧑', map: '' },
+                { time: '下午', type: 'transport', title: '日暮里', memo: '取行李', duration: '約 15m', icon: '🎒', map: '日暮里站' },
+                { time: '下午', type: 'transport', title: '成田機場', duration: '約 1hr', icon: '✈️', map: '成田機場' },
+                { time: '下午', type: 'spot', title: '成田山新勝寺', memo: '機場10分鐘', duration: '約 15m', icon: '⛩️', map: '成田山新勝寺' },
+                { time: '下午', type: 'spot', title: '酒酒井 PREMIUM OUTLETS', memo: '機場15分鐘', icon: '🛍️', map: '酒酒井 PREMIUM OUTLETS' },
+                { time: '17:30', type: 'spot', title: '成田機場', memo: '準備報到', icon: '✈️', map: '成田機場' },
+                { time: '20:45-23:25', type: 'transport', title: '搭機返回台灣', icon: '🏠', map: '台灣' }
+            ]
+        };
+
+        const foodData = [
+            { name: 'Kagetsudo Kaminarimon (花月堂)', type: 'snack', loc: '淺草', map: '淺草花月堂' },
+            { name: 'Kamejuu (龜十)', type: 'snack', loc: '淺草', map: '淺草 龜十' },
+            { name: '淺草絲滑布丁', type: 'dessert', loc: '淺草', map: '淺草絲滑布丁' },
+            { name: '淺草炸肉餅', type: 'snack', loc: '淺草', map: '淺草炸肉餅' },
+            { name: 'CANELÉ et CRÈME GLACÉE', type: 'dessert', loc: '淺草', map: 'CANELÉ et CRÈME GLACÉE 淺草' },
+            { name: 'Gyutan no Lemon', type: 'main', loc: '淺草', map: 'Gyutan no Lemon Asakusa Branch' },
+            { name: 'Tonkatsu Suzuki', type: 'main', loc: '東京車站', map: 'Tonkatsu Suzuki Tokyo' },
+            { name: '五代目花山烏冬', type: 'main', loc: '日本橋', map: '五代目花山烏冬 日本橋' },
+            { name: 'PATISSERIE TEN&', type: 'dessert', loc: '銀座', map: 'PATISSERIE TEN&' },
+            { name: 'だし尾粂', type: 'snack', loc: '麻布台', map: 'だし尾粂 麻布台ヒルズ店' },
+            { name: 'Afuri Nakameguro', type: 'main', loc: '中目黑', map: 'Afuri Nakameguro' },
+            { name: 'NUMBER SUGAR', type: 'dessert', loc: '代官山', map: 'NUMBER SUGAR Daikanyama' },
+            { name: 'DOLCE TACUBO', type: 'dessert', loc: '代官山', map: 'DOLCE TACUBO' },
+            { name: 'Kenyan Shibuya', type: 'snack', loc: '澀谷', map: 'Kenyan Shibuya' },
+            { name: 'Mr. Waffle', type: 'dessert', loc: '新宿', map: 'Mr. Waffle Lumine Shinjuku' },
+            { name: '焼肉一心たん助', type: 'main', loc: '上野', map: '焼肉一心たん助 上野本店' },
+            { name: 'Espresso D Works', type: 'main', loc: '七里濱', map: 'Espresso D Works 七里ヶ浜' }
+        ];
+
+        // 行前準備資料
+        const checklistData = [
+            {
+                category: '重要物件',
+                icon: '🛂',
+                items: ['身分證件', '護照', '信用卡', '網卡', '登機證', '預定單', '外幣', '文具', '台幣', '入境檢查表', '鑰匙', '旅行保險', '2吋照片*2']
+            },
+            {
+                category: '背包用品',
+                icon: '🎒',
+                items: ['手機掛繩', '衛生紙', '護手霜', '錢包', '濕紙巾']
+            },
+            {
+                category: '3C用品',
+                icon: '🔌',
+                items: ['萬用插頭', '相機充電', '相機', '行充', '記憶卡', '手機充電', '手錶充電']
+            },
+            {
+                category: '日常用品',
+                icon: '🧴',
+                items: ['牙刷牙膏', '毛巾浴巾', '擦臉紙巾', '醫務用品', '洗面乳', '衛生棉', '卸妝乳', '保養品', '化妝品', '口罩', '洗浴用品', '刮鬍刀', '垃圾袋', '護髮油', '雨傘', '挖耳棒', '眉夾', '日常用藥', '指甲剪', '棉花棒', '梳子', '頸枕耳塞', '乾髮帽', '綁頭髮', '衣物', '痘痘貼', '修眉刀']
+            }
+        ];
+
+
+        // --- 互動邏輯區 ---
+
+        function switchTab(tabId) {
+            document.getElementById('overview-section').style.display = 'none';
+            document.getElementById('itinerary-section').style.display = 'none';
+            document.getElementById('food-section').style.display = 'none';
+            document.getElementById('checklist-section').style.display = 'none';
+            
+            document.getElementById(`${tabId}-section`).style.display = 'block';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.target === tabId) {
+                    btn.classList.add('border-jp-matcha', 'text-jp-matcha');
+                    btn.classList.remove('border-transparent', 'text-jp-ink');
+                } else {
+                    btn.classList.remove('border-jp-matcha', 'text-jp-matcha');
+                    btn.classList.add('border-transparent', 'text-jp-ink');
+                }
+            });
+        }
+
+        function getMapUrl(query) {
+            if (!query) return '#';
+            return `http://googleusercontent.com/maps.google.com/3{encodeURIComponent(query)}`;
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = '';
+            
+            checklistData.forEach(section => {
+                const itemsHtml = section.items.map(item => `
+                    <label class="flex items-center space-x-3 cursor-pointer group p-1">
+                        <input type="checkbox" class="w-4 h-4 rounded border-gray-300 cursor-pointer transition-colors">
+                        <span class="text-sm transition-all duration-200 group-hover:text-jp-matcha">${item}</span>
+                    </label>
+                `).join('');
+
+                const html = `
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 flex flex-col">
+                        <h3 class="text-lg font-bold mb-4 border-l-4 border-jp-wood pl-3 text-jp-ink flex items-center">
+                            <span class="mr-2">${section.icon}</span> ${section.category}
+                        </h3>
+                        <div class="grid grid-cols-2 gap-y-3 gap-x-2">
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function renderTimeline(day) {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = ''; 
+            
+            const btns = document.querySelectorAll('.day-btn');
+            btns.forEach((btn, index) => {
+                if(index + 1 === day) {
+                    btn.className = 'day-btn px-4 py-2 bg-jp-wood text-white rounded-md text-sm transition-colors whitespace-nowrap';
+                } else {
+                    btn.className = 'day-btn px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-md text-sm hover:bg-gray-50 transition-colors whitespace-nowrap';
+                }
+            });
+
+            const dayData = tripData[day];
+            
+            dayData.forEach(item => {
+                const mapLinkHtml = item.map 
+                    ? `<a href="${getMapUrl(item.map)}" target="_blank" class="inline-flex items-center mt-2 text-xs text-blue-600 hover:text-blue-800 bg-blue-50 px-2 py-1 rounded transition-colors">🗺️ Google Maps</a>` 
+                    : '';
+                
+                const memoHtml = item.memo ? `<p class="text-sm text-gray-500 mt-1">${item.memo}</p>` : '';
+                const routeHtml = item.route ? `<p class="text-sm font-medium text-jp-matcha mt-1">${item.route}</p>` : '';
+                const durationHtml = item.duration ? `<p class="text-xs text-gray-400 mt-1">⏳ ${item.duration}</p>` : '';
+
+                const html = `
+                    <div class="relative pl-6 sm:pl-8 pb-2 hover:bg-gray-50/50 rounded-r-lg transition-colors p-2 -ml-2">
+                        <div class="timeline-dot"></div>
+                        <div class="flex flex-col sm:flex-row sm:items-start">
+                            <div class="w-24 shrink-0 font-bold text-jp-wood text-sm sm:text-base mb-1 sm:mb-0 pt-0.5">
+                                ${item.time}
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-base font-bold text-jp-ink flex items-center">
+                                    <span class="mr-2">${item.icon}</span> ${item.title}
+                                </h3>
+                                ${routeHtml}
+                                ${durationHtml}
+                                ${memoHtml}
+                                ${mapLinkHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function filterFood(type) {
+            const grid = document.getElementById('food-grid');
+            grid.innerHTML = '';
+            
+            const btns = document.querySelectorAll('.food-filter');
+            btns.forEach(btn => {
+                if (btn.getAttribute('onclick').includes(type)) {
+                    btn.className = 'food-filter px-4 py-1.5 bg-jp-matcha text-white rounded-full text-sm';
+                } else {
+                    btn.className = 'food-filter px-4 py-1.5 bg-white border border-gray-300 text-gray-600 rounded-full text-sm hover:bg-gray-50';
+                }
+            });
+
+            const filteredData = type === 'all' ? foodData : foodData.filter(food => food.type === type);
+
+            filteredData.forEach(food => {
+                let badgeColor = 'bg-gray-100 text-gray-600';
+                let typeLabel = '其他';
+                if(food.type === 'main') { badgeColor = 'bg-red-50 text-red-600 border border-red-100'; typeLabel = '正餐'; }
+                if(food.type === 'snack') { badgeColor = 'bg-orange-50 text-orange-600 border border-orange-100'; typeLabel = '小吃'; }
+                if(food.type === 'dessert') { badgeColor = 'bg-pink-50 text-pink-600 border border-pink-100'; typeLabel = '甜點'; }
+
+                const html = `
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group flex flex-col h-full">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold px-2 py-1 rounded ${badgeColor}">${typeLabel}</span>
+                            <span class="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded">📍 ${food.loc}</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2 group-hover:text-jp-matcha transition-colors">${food.name}</h3>
+                        <div class="mt-auto pt-4">
+                            <a href="${getMapUrl(food.map)}" target="_blank" class="block w-full text-center text-sm bg-jp-paper hover:bg-jp-sand text-jp-ink py-2 rounded transition-colors font-medium">查看 Google Maps</a>
+                        </div>
+                    </div>
+                `;
+                grid.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        window.onload = () => {
+            document.querySelector('[data-target="overview"]').classList.add('border-jp-matcha', 'text-jp-matcha');
+            document.querySelector('[data-target="overview"]').classList.remove('border-transparent', 'text-jp-ink');
+            
+            renderChecklist(); 
+            renderTimeline(1); 
+            filterFood('all'); 
+        };
+
+    </script>
+</body>
+</html>
